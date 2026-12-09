@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Eye, Plus, Trash2, Youtube } from "lucide-react";
 import { authFetch } from "@/lib/auth-client";
+import { useAdminAuth } from "@/features/admin/lib/admin-auth";
 import { AdminShell } from "@/features/admin/components/AdminShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,11 +52,15 @@ function AdminYoutube() {
   const [saving, setSaving] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Fetch only once the admin session is confirmed (an expired session redirects to login without a stray error).
+  const { hydrated, admin } = useAdminAuth();
+  const ready = hydrated && Boolean(admin);
   useEffect(() => {
+    if (!ready) return;
     fetchLinks()
       .then((rows) => setLinks(rows.map((r) => r.url)))
       .catch(() => toast.error("Failed to load YouTube links"));
-  }, []);
+  }, [ready]);
 
   const persist = useCallback((urls: string[]) => {
     if (debounceRef.current) clearTimeout(debounceRef.current);

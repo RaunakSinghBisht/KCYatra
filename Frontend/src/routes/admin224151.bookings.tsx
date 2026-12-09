@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Search, Trash2 } from "lucide-react";
 import { authFetch } from "@/lib/auth-client";
+import { useAdminAuth } from "@/features/admin/lib/admin-auth";
 import { AdminShell, ExportButtons, StatCard } from "@/features/admin/components/AdminShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -181,7 +182,10 @@ function AdminBookings() {
     }
   };
 
-  useEffect(() => { load(); }, []);
+  // Fetch only once the admin session is confirmed (an expired session redirects to login without a stray error).
+  const { hydrated, admin } = useAdminAuth();
+  const ready = hydrated && Boolean(admin);
+  useEffect(() => { if (ready) load(); }, [ready]);
 
   const rows = useMemo(
     () =>

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Construction, Eye } from "lucide-react";
 import { authFetch } from "@/lib/auth-client";
+import { useAdminAuth } from "@/features/admin/lib/admin-auth";
 import { AdminShell } from "@/features/admin/components/AdminShell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -50,12 +51,16 @@ function AdminMaintenance() {
   const [saving, setSaving] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Fetch only once the admin session is confirmed (an expired session redirects to login without a stray error).
+  const { hydrated, admin } = useAdminAuth();
+  const ready = hydrated && Boolean(admin);
   useEffect(() => {
+    if (!ready) return;
     authFetch(`${BASE_URL}/dam-page/`)
       .then((r) => r.ok ? r.json() : Promise.reject())
       .then((data: DamPageSettings) => setSettings({ enabled: data.enabled, title: data.title, description: data.description }))
       .catch(() => toast.error("Failed to load Dam Page settings"));
-  }, []);
+  }, [ready]);
 
   const persist = useCallback((patch: Partial<DamPageSettings>, immediate = false) => {
     if (debounceRef.current) clearTimeout(debounceRef.current);

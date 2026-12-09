@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Trash2 } from "lucide-react";
 import { authFetch } from "@/lib/auth-client";
+import { useAdminAuth } from "@/features/admin/lib/admin-auth";
 import { AdminShell } from "@/features/admin/components/AdminShell";
 import { Button } from "@/components/ui/button";
 import { BASE_URL } from "@/lib/api";
@@ -51,7 +52,10 @@ function AdminCarousel() {
     }
   };
 
-  useEffect(() => { load(); }, []);
+  // Fetch only once the admin session is confirmed (an expired session redirects to login without a stray error).
+  const { hydrated, admin } = useAdminAuth();
+  const ready = hydrated && Boolean(admin);
+  useEffect(() => { if (ready) load(); }, [ready]);
 
   const pushOrder = async (ordered: Slide[]) => {
     setSlides(ordered);
