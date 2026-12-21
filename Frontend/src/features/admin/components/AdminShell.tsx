@@ -12,7 +12,10 @@ import {
   Users,
   Youtube,
 } from "lucide-react";
+import { FileDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAdminAuth } from "@/features/admin/lib/admin-auth";
 
@@ -184,15 +187,96 @@ function AdminShellInner({
   );
 }
 
-export function ExportButtons({ onCsv, onExcel }: { onCsv: () => void; onExcel: () => void }) {
+type ExportKind = "csv" | "xlsx";
+
+/** Keeps the typed name safe to save: drops a typed extension and characters files can't contain. */
+function cleanFileName(raw: string, fallback: string): string {
+  const name = raw
+    .trim()
+    .replace(/\.(csv|xlsx|xls)$/i, "")
+    .replace(/[\\/:*?"<>|\x00-\x1f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return name || fallback;
+}
+
+/**
+ * "Export CSV" / "Export Excel" buttons. Clicking one asks for a file name first
+ * (pre-filled with `defaultName` + today's date), then calls onCsv / onExcel with the chosen name.
+ */
+export function ExportButtons({
+  onCsv,
+  onExcel,
+  defaultName = "kcy-export",
+}: {
+  onCsv: (filename: string) => void;
+  onExcel: (filename: string) => void;
+  defaultName?: string;
+}) {
+  const [kind, setKind] = useState<ExportKind | null>(null);
+  const [name, setName] = useState("");
+
+  const openFor = (k: ExportKind) => {
+    setName(`${defaultName}_${new Date().toISOString().slice(0, 10)}`);
+    setKind(k);
+  };
+
+  const submit = () => {
+    if (!kind) return;
+    const finalName = cleanFileName(name, defaultName);
+    setKind(null);
+    if (kind === "csv") onCsv(finalName);
+    else onExcel(finalName);
+  };
+
   return (
     <>
-      <Button variant="outline" size="sm" className="font-semibold" onClick={onCsv}>
+      <Button variant="outline" size="sm" className="font-semibold" onClick={() => openFor("csv")}>
         Export CSV
       </Button>
-      <Button variant="outline" size="sm" className="font-semibold" onClick={onExcel}>
+      <Button variant="outline" size="sm" className="font-semibold" onClick={() => openFor("xlsx")}>
         Export Excel
       </Button>
+
+      <Dialog open={kind !== null} onOpenChange={(v) => { if (!v) setKind(null); }}>
+        <DialogContent className="gap-0 overflow-hidden rounded-3xl p-0 sm:max-w-md">
+          <DialogHeader className="flex-row items-center gap-4 space-y-0 bg-accent/50 px-6 py-5 text-left">
+            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow">
+              <FileDown className="size-7" />
+            </span>
+            <div className="min-w-0">
+              <DialogTitle className="text-xl font-extrabold">Export File Name</DialogTitle>
+              <DialogDescription className="mt-1 text-sm">Please enter a name for your exported file.</DialogDescription>
+            </div>
+          </DialogHeader>
+          <form
+            onSubmit={(e) => { e.preventDefault(); submit(); }}
+            className="px-6 py-5"
+          >
+            <label htmlFor="export-file-name" className="text-sm font-semibold">File Name</label>
+            <div className="relative mt-2">
+              <Input
+                id="export-file-name"
+                autoFocus
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="h-12 rounded-xl pr-20"
+              />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md bg-muted px-2 py-1 text-xs font-semibold text-muted-foreground">
+                .{kind === "xlsx" ? "xlsx" : "csv"}
+              </span>
+            </div>
+            <div className="mt-5 flex justify-end gap-3">
+              <Button type="button" variant="outline" className="rounded-full px-6 font-semibold" onClick={() => setKind(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" className="rounded-full bg-gradient-primary px-6 font-bold shadow-glow">
+                <FileDown className="size-4" /> Export
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

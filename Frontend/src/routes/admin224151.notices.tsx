@@ -13,7 +13,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { authFetch } from "@/lib/auth-client";
-import { AdminShell, ExportButtons } from "@/features/admin/components/AdminShell";
+import { AdminShell } from "@/features/admin/components/AdminShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,7 +28,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { exportCsv, exportExcel } from "@/features/admin/lib/export-records";
 import { BASE_URL } from "@/lib/api";
 
 export const Route = createFileRoute("/admin224151/notices")({
@@ -277,43 +276,10 @@ function AdminNotices() {
     });
   }, [notices, search, statusFilter]);
 
-  // Export handlers
-  const handleExportCsv = () => {
-    const exportData = filteredNotices.map((n) => ({
-      ID: `NT${n.id}`,
-      Title: n.title,
-      Message: n.body,
-      Sender: n.sender_name,
-      Tag: n.tag,
-      Status: n.is_published ? "Live" : "Draft",
-      Created_At: n.created_at,
-    }));
-    exportCsv(exportData, "kcy-notices");
-  };
-
-  const handleExportExcel = () => {
-    const exportData = filteredNotices.map((n) => ({
-      ID: `NT${n.id}`,
-      Title: n.title,
-      Message: n.body,
-      Sender: n.sender_name,
-      Tag: n.tag,
-      Status: n.is_published ? "Live" : "Draft",
-      Created_At: n.created_at,
-    }));
-    exportExcel(exportData, "kcy-notices");
-  };
-
   return (
     <AdminShell
       title="Notices"
       description="Publish important notices and broadcast messages shown to travellers in their dashboard."
-      actions={
-        <ExportButtons
-          onCsv={handleExportCsv}
-          onExcel={handleExportExcel}
-        />
-      }
     >
       {/* ── Create Notice Section ────────────────────────────────────────── */}
       <section className="rounded-2xl border border-border bg-card p-5 shadow-soft">

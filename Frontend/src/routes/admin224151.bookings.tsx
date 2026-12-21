@@ -232,8 +232,9 @@ function AdminBookings() {
         <div className="flex flex-wrap items-center gap-2">
           <ManualBookingDialog onCreated={load} />
           <ExportButtons
-            onCsv={() => (exportCsv(rows.map(toExportRow), "kcy-bookings") ? toast.success("CSV downloaded") : toast.error("No records"))}
-            onExcel={() => (exportExcel(rows.map(toExportRow), "kcy-bookings") ? toast.success("Excel downloaded") : toast.error("No records"))}
+            defaultName="Yatra_Bookings"
+            onCsv={(name) => (exportCsv(rows.map(toExportRow), name) ? toast.success("CSV downloaded") : toast.error("No records"))}
+            onExcel={(name) => (exportExcel(rows.map(toExportRow), name) ? toast.success("Excel downloaded") : toast.error("No records"))}
           />
         </div>
       }

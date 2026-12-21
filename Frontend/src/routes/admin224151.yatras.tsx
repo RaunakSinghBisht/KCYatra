@@ -303,8 +303,9 @@ function AdminYatras() {
       actions={
         <>
           <ExportButtons
-            onCsv={() => exportCsv(yatras, "kcy-yatras")}
-            onExcel={() => exportExcel(yatras, "kcy-yatras")}
+            defaultName="Yatra_Packages"
+            onCsv={(name) => exportCsv(yatras, name)}
+            onExcel={(name) => exportExcel(yatras, name)}
           />
           <Dialog open={open} onOpenChange={(v) => { if (!v) closeDialog(); else setOpen(v); }}>
             <DialogTrigger asChild>

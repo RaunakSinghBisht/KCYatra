@@ -53,7 +53,7 @@ export function AddPassengerDialog({ trigger, userId, passenger, onSuccess }: Pr
   const initAbility = passenger?.special_assistance && passenger.special_assistance !== "Not Required" ? "Required" : "Not Required";
   const initAbilityDetails = initAbility === "Required" && passenger?.special_assistance !== "Required" ? passenger.special_assistance : "";
 
-  const [gender, setGender] = useState<"male" | "female">(passenger?.gender ?? "male");
+  const [gender, setGender] = useState<"male" | "female" | "">(passenger?.gender ?? "");
   const [ability, setAbility] = useState(initAbility);
   const [abilityDetails, setAbilityDetails] = useState(initAbilityDetails);
   const [name, setName] = useState(passenger?.full_name ?? "");
@@ -74,7 +74,7 @@ export function AddPassengerDialog({ trigger, userId, passenger, onSuccess }: Pr
     const initA = passenger?.special_assistance && passenger.special_assistance !== "Not Required" ? "Required" : "Not Required";
     const initADetails = initA === "Required" && passenger?.special_assistance !== "Required" ? passenger.special_assistance : "";
 
-    setGender(passenger?.gender ?? "male");
+    setGender(passenger?.gender ?? "");
     setAbility(initA);
     setAbilityDetails(initADetails);
     setName(passenger?.full_name ?? "");
@@ -94,6 +94,7 @@ export function AddPassengerDialog({ trigger, userId, passenger, onSuccess }: Pr
     e.preventDefault();
 
     // ── Client-side validation ──
+    if (!gender) { toast.error("Please select a gender to continue"); return; }
     if (!name.trim()) { toast.error("Full name is required"); return; }
     if (name.trim().length < 3) { toast.error("Full name must be at least 3 characters"); return; }
     const yob = Number(year);
@@ -101,7 +102,6 @@ export function AddPassengerDialog({ trigger, userId, passenger, onSuccess }: Pr
       toast.error("Enter a valid year of birth");
       return;
     }
-    if (!gender) { toast.error("Please select a gender"); return; }
     if (!state) { toast.error("Please select a state"); return; }
     if (!district) { toast.error("Please select a district"); return; }
     if (!city.trim()) { toast.error("City is required"); return; }

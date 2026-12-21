@@ -281,17 +281,18 @@ function AdminUsers() {
             Refresh
           </Button>
           <ExportButtons
-            onCsv={() => {
+            defaultName="Yatra_Passengers"
+            onCsv={(name) => {
               const data = getExportData();
-              if (exportCsv(data, "kcy-passengers")) {
+              if (exportCsv(data, name)) {
                 toast.success("CSV downloaded");
               } else {
                 toast.error("No passengers to export");
               }
             }}
-            onExcel={() => {
+            onExcel={(name) => {
               const data = getExportData();
-              if (exportExcel(data, "kcy-passengers")) {
+              if (exportExcel(data, name)) {
                 toast.success("Excel downloaded");
               } else {
                 toast.error("No passengers to export");

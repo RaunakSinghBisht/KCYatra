@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { UserPlus, X } from "lucide-react";
+import { Search, UserPlus, X } from "lucide-react";
 import { authFetch } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +18,85 @@ type Passenger = {
   year_of_birth: number;
   phone_no: string | null;
 };
+
+function PassengerPicker({
+  passengers,
+  value,
+  onChange,
+}: {
+  passengers: Passenger[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+
+  const sorted = useMemo(
+    () => [...passengers].sort((a, b) => a.full_name.localeCompare(b.full_name, undefined, { sensitivity: "base" })),
+    [passengers],
+  );
+  const q = query.trim().toLowerCase();
+  const matches = useMemo(
+    () => (q ? sorted.filter((p) => p.full_name.toLowerCase().includes(q) || (p.phone_no ?? "").includes(q)) : sorted),
+    [sorted, q],
+  );
+  const selected = passengers.find((p) => String(p.id) === value);
+  const label = (p: Passenger) => `${p.full_name}${p.phone_no ? ` · ${p.phone_no}` : " · No phone"}`;
+
+  return (
+    <div className="relative">
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          className="h-11 rounded-full pl-10 pr-10 shadow-sm"
+          placeholder="Search existing passenger by name or phone (optional)"
+          value={open ? query : selected ? label(selected) : query}
+          onFocus={() => { setOpen(true); setQuery(""); }}
+          onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
+          onBlur={() => setTimeout(() => setOpen(false), 150)}
+        />
+        {(selected || query) && (
+          <button
+            type="button"
+            aria-label="Clear passenger"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:text-foreground"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => { onChange(""); setQuery(""); }}
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+      {open && (
+        <div className="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-2xl border bg-popover p-1 shadow-md">
+          <button
+            type="button"
+            className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-primary hover:bg-accent"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => { onChange(""); setQuery(""); setOpen(false); }}
+          >
+            — New passenger —
+          </button>
+          {matches.length === 0 ? (
+            <p className="px-3 py-2 text-sm text-muted-foreground">No passengers found</p>
+          ) : (
+            matches.map((p) => (
+              <button
+                type="button"
+                key={p.id}
+                className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-accent"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => { onChange(String(p.id)); setQuery(""); setOpen(false); }}
+              >
+                {label(p)}
+              </button>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 type HotelPkg = { title: string; price: number };
 type TravelPkg = { title: string; price: number };
@@ -212,17 +291,11 @@ export function ManualBookingDialog({ onCreated }: { onCreated: () => void }) {
 
           {/* ── 2. Passenger ── */}
           <Field label="Passenger (leave blank to create new)">
-            <Select value={form.passengerId} onValueChange={(v) => set("passengerId", v === "__none__" ? "" : v)}>
-              <SelectTrigger className="h-11 rounded-full shadow-sm"><SelectValue placeholder="Select existing passenger (optional)" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="__none__">— New passenger —</SelectItem>
-                {availablePassengers.map((p) => (
-                  <SelectItem key={p.id} value={String(p.id)}>
-                    {p.full_name}{p.phone_no ? ` · ${p.phone_no}` : " · No phone"}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <PassengerPicker
+              passengers={availablePassengers}
+              value={form.passengerId}
+              onChange={(v) => set("passengerId", v)}
+            />
           </Field>
 
           {/* ── New passenger fields (3–9) ── */}
