@@ -19,6 +19,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
 import { DamPageView } from "@/components/DamPageView";
 import { SiteSettingsProvider, useSiteSettings } from "@/lib/site-settings";
+import { adminThemeBootScript, useApplyAdminTheme } from "@/features/admin/lib/admin-theme";
 
 
 function NotFoundComponent() {
@@ -115,8 +116,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: adminThemeBootScript }} />
         <HeadContent />
       </head>
       <body>
@@ -143,6 +145,8 @@ function DamPageGate() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s?.location?.pathname ?? "" });
+  const dark = useApplyAdminTheme(pathname.startsWith("/admin224151"));
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -152,7 +156,7 @@ function RootComponent() {
             <SiteSettingsProvider>
               <SiteHeader />
               <DamPageGate />
-              <Toaster position="top-center" richColors />
+              <Toaster position="top-center" richColors theme={dark ? "dark" : "light"} />
             </SiteSettingsProvider>
           </AdminStoreProvider>
         </AdminAuthProvider>

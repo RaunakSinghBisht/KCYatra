@@ -156,7 +156,7 @@ export function SessionsPanel({
                 <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
                   <span className="truncate">{device.label}</span>
                   {s.current && (
-                    <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold uppercase text-green-700">
+                    <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold uppercase text-green-700 dark:bg-green-500/15 dark:text-green-400">
                       This device
                     </span>
                   )}

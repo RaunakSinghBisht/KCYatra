@@ -1,11 +1,12 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Menu, MountainSnow, LogOut } from "lucide-react";
+import { Menu, MountainSnow, LogOut, Moon, Sun } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { useYatraAuth } from "@/lib/yatra-auth";
 import { useAdminAuth } from "@/features/admin/lib/admin-auth";
 import { cn } from "@/lib/utils";
+import { setAdminTheme, useAdminTheme } from "@/features/admin/lib/admin-theme";
 
 const clientLinks = [
   { to: "/", label: "Home" },
@@ -27,6 +28,7 @@ export function SiteHeader() {
   const pathname = useRouterState({ select: (s) => s?.location?.pathname ?? "" });
 
   const isAdminArea = pathname.startsWith("/admin224151");
+  const adminTheme = useAdminTheme();
   const links = isAdminArea ? (admin ? adminLinks : adminGuestLinks) : clientLinks;
 
   const handleLogout = () => {
@@ -53,6 +55,19 @@ export function SiteHeader() {
           </span>
         </Link>
 
+        <div className="flex items-center gap-1">
+        {isAdminArea ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setAdminTheme(adminTheme === "dark" ? "light" : "dark")}
+            aria-label={adminTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={adminTheme === "dark" ? "Light mode" : "Dark mode"}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            {adminTheme === "dark" ? <Sun className="size-5" /> : <Moon className="size-5" />}
+          </Button>
+        ) : null}
         <nav className="hidden items-center gap-1 sm:flex">
           {links.map((l) => (
             <Link
@@ -120,6 +135,7 @@ export function SiteHeader() {
             </div>
           </SheetContent>
         </Sheet>
+        </div>
       </div>
     </header>
   );
