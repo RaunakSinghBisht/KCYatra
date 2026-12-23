@@ -6,6 +6,7 @@ from sqlalchemy.orm import joinedload
 from app.models.registration import Registration
 from app.models.passenger import Passenger as PassengerModel
 
+from app.crud.registration_log import get_recent_logs  # importing this also starts status logging
 from app.crud.registration import (
     DuplicateRegistrationError,
     PassengerNotFoundError,
@@ -38,6 +39,7 @@ from app.schemas.registration import (
     RegistrationWithPassengerResponse,
     PassengerSnapshot,
     BookingResponse,
+    RegistrationLogResponse,
 )
 
 router = APIRouter(prefix="/registrations", tags=["Registrations"])
@@ -62,6 +64,18 @@ async def list_all_registrations(
 ) -> list[AdminRegistrationResponse]:
     rows = await get_all_registrations_admin(db)
     return [AdminRegistrationResponse(**row) for row in rows]
+
+
+@router.get(
+    "/logs",
+    response_model=list[RegistrationLogResponse],
+    summary="Latest payment-status changes (admin)",
+    dependencies=[Depends(require_admin)],
+)
+async def list_registration_logs(
+    db: AsyncSession = Depends(get_db),
+) -> list[RegistrationLogResponse]:
+    return [RegistrationLogResponse(**row) for row in await get_recent_logs(db)]
 
 
 @router.delete(

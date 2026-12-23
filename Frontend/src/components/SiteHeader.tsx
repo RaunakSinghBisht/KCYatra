@@ -20,6 +20,10 @@ const adminLinks = [
 
 const adminGuestLinks = [{ to: "/", label: "Home" }] as const;
 
+// Light tint so the right-side navbar buttons stand out from the bar; a bit darker on hover.
+// Works in both light and dark themes.
+const navButton = "bg-primary/8 text-foreground/75 hover:bg-primary/20 hover:text-foreground";
+
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const { user, signOut } = useYatraAuth();
@@ -55,7 +59,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
         {isAdminArea ? (
           <Button
             variant="ghost"
@@ -63,31 +67,31 @@ export function SiteHeader() {
             onClick={() => setAdminTheme(adminTheme === "dark" ? "light" : "dark")}
             aria-label={adminTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             title={adminTheme === "dark" ? "Light mode" : "Dark mode"}
-            className="text-muted-foreground hover:text-foreground"
+            className={navButton}
           >
             {adminTheme === "dark" ? <Sun className="size-5" /> : <Moon className="size-5" />}
           </Button>
         ) : null}
-        <nav className="hidden items-center gap-1 sm:flex">
+        <nav className="hidden items-center gap-2 sm:flex">
           {links.map((l) => (
             <Link
               key={l.to}
               to={l.to}
-              {...(isAdminArea ? {} : { activeProps: { className: "bg-accent text-accent-foreground" } })}
+              {...(isAdminArea ? {} : { activeProps: { className: "!bg-primary/20 !text-accent-foreground" } })}
               className={cn(
-                "rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:text-foreground",
-                "text-muted-foreground",
+                "rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
+                navButton,
               )}
             >
               {l.label}
             </Link>
           ))}
           {loggedIn ? (
-            <Button variant="ghost" size="sm" onClick={handleLogout} className="ml-1 font-semibold">
+            <Button variant="ghost" size="sm" onClick={handleLogout} className={cn("font-semibold", navButton)}>
               <LogOut className="size-4" /> Logout
             </Button>
           ) : showBookButton ? (
-            <Button asChild size="sm" className="ml-1 bg-gradient-primary font-semibold shadow-glow">
+            <Button asChild size="sm" className="bg-gradient-primary font-semibold shadow-glow">
               <Link to="/auth">Book Your Yatra</Link>
             </Button>
           ) : null}

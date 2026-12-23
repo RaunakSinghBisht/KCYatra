@@ -20,6 +20,7 @@ import { Route as Admin224151AdminsRouteImport } from './routes/admin224151.admi
 import { Route as Admin224151BookingsRouteImport } from './routes/admin224151.bookings'
 import { Route as Admin224151CarouselRouteImport } from './routes/admin224151.carousel'
 import { Route as Admin224151LoginRouteImport } from './routes/admin224151.login'
+import { Route as Admin224151LogsRouteImport } from './routes/admin224151.logs'
 import { Route as Admin224151MaintenanceRouteImport } from './routes/admin224151.maintenance'
 import { Route as Admin224151NoticesRouteImport } from './routes/admin224151.notices'
 import { Route as Admin224151SessionsRouteImport } from './routes/admin224151.sessions'
@@ -84,6 +85,11 @@ const Admin224151LoginRoute = Admin224151LoginRouteImport.update({
   path: '/admin224151/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Admin224151LogsRoute = Admin224151LogsRouteImport.update({
+  id: '/admin224151/logs',
+  path: '/admin224151/logs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Admin224151MaintenanceRoute = Admin224151MaintenanceRouteImport.update({
   id: '/admin224151/maintenance',
   path: '/admin224151/maintenance',
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/admin224151/bookings': typeof Admin224151BookingsRoute
   '/admin224151/carousel': typeof Admin224151CarouselRoute
   '/admin224151/login': typeof Admin224151LoginRoute
+  '/admin224151/logs': typeof Admin224151LogsRoute
   '/admin224151/maintenance': typeof Admin224151MaintenanceRoute
   '/admin224151/notices': typeof Admin224151NoticesRoute
   '/admin224151/sessions': typeof Admin224151SessionsRoute
@@ -157,6 +164,7 @@ export interface FileRoutesByTo {
   '/admin224151/bookings': typeof Admin224151BookingsRoute
   '/admin224151/carousel': typeof Admin224151CarouselRoute
   '/admin224151/login': typeof Admin224151LoginRoute
+  '/admin224151/logs': typeof Admin224151LogsRoute
   '/admin224151/maintenance': typeof Admin224151MaintenanceRoute
   '/admin224151/notices': typeof Admin224151NoticesRoute
   '/admin224151/sessions': typeof Admin224151SessionsRoute
@@ -179,6 +187,7 @@ export interface FileRoutesById {
   '/admin224151/bookings': typeof Admin224151BookingsRoute
   '/admin224151/carousel': typeof Admin224151CarouselRoute
   '/admin224151/login': typeof Admin224151LoginRoute
+  '/admin224151/logs': typeof Admin224151LogsRoute
   '/admin224151/maintenance': typeof Admin224151MaintenanceRoute
   '/admin224151/notices': typeof Admin224151NoticesRoute
   '/admin224151/sessions': typeof Admin224151SessionsRoute
@@ -202,6 +211,7 @@ export interface FileRouteTypes {
     | '/admin224151/bookings'
     | '/admin224151/carousel'
     | '/admin224151/login'
+    | '/admin224151/logs'
     | '/admin224151/maintenance'
     | '/admin224151/notices'
     | '/admin224151/sessions'
@@ -223,6 +233,7 @@ export interface FileRouteTypes {
     | '/admin224151/bookings'
     | '/admin224151/carousel'
     | '/admin224151/login'
+    | '/admin224151/logs'
     | '/admin224151/maintenance'
     | '/admin224151/notices'
     | '/admin224151/sessions'
@@ -244,6 +255,7 @@ export interface FileRouteTypes {
     | '/admin224151/bookings'
     | '/admin224151/carousel'
     | '/admin224151/login'
+    | '/admin224151/logs'
     | '/admin224151/maintenance'
     | '/admin224151/notices'
     | '/admin224151/sessions'
@@ -266,6 +278,7 @@ export interface RootRouteChildren {
   Admin224151BookingsRoute: typeof Admin224151BookingsRoute
   Admin224151CarouselRoute: typeof Admin224151CarouselRoute
   Admin224151LoginRoute: typeof Admin224151LoginRoute
+  Admin224151LogsRoute: typeof Admin224151LogsRoute
   Admin224151MaintenanceRoute: typeof Admin224151MaintenanceRoute
   Admin224151NoticesRoute: typeof Admin224151NoticesRoute
   Admin224151SessionsRoute: typeof Admin224151SessionsRoute
@@ -356,6 +369,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Admin224151LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin224151/logs': {
+      id: '/admin224151/logs'
+      path: '/admin224151/logs'
+      fullPath: '/admin224151/logs'
+      preLoaderRoute: typeof Admin224151LogsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin224151/maintenance': {
       id: '/admin224151/maintenance'
       path: '/admin224151/maintenance'
@@ -426,6 +446,7 @@ const rootRouteChildren: RootRouteChildren = {
   Admin224151BookingsRoute: Admin224151BookingsRoute,
   Admin224151CarouselRoute: Admin224151CarouselRoute,
   Admin224151LoginRoute: Admin224151LoginRoute,
+  Admin224151LogsRoute: Admin224151LogsRoute,
   Admin224151MaintenanceRoute: Admin224151MaintenanceRoute,
   Admin224151NoticesRoute: Admin224151NoticesRoute,
   Admin224151SessionsRoute: Admin224151SessionsRoute,

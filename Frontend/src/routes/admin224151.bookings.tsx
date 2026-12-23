@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Search, Trash2 } from "lucide-react";
+import { History, Search, Trash2 } from "lucide-react";
 import { authFetch } from "@/lib/auth-client";
 import { useAdminAuth } from "@/features/admin/lib/admin-auth";
 import { AdminShell, ExportButtons, StatCard } from "@/features/admin/components/AdminShell";
@@ -24,6 +24,9 @@ import { exportCsv, exportExcel } from "@/features/admin/lib/export-records";
 import { BASE_URL } from "@/lib/api";
 
 export const Route = createFileRoute("/admin224151/bookings")({
+  // ?q=RGS233 pre-fills the search box (used by the registration ID link on Payment Logs)
+  validateSearch: (search: Record<string, unknown>): { q?: string } =>
+    typeof search["q"] === "string" ? { q: search["q"] } : {},
   head: () => ({
     meta: [
       { title: "Bookings & Payments — Krishna Conscious Yatra Admin" },
@@ -141,7 +144,8 @@ function AdminBookings() {
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [allYatras, setAllYatras] = useState<YatraOption[]>([]);
   const [loading, setLoading] = useState(true);
-  const [q, setQ] = useState("");
+  const { q: initialQuery } = Route.useSearch();
+  const [q, setQ] = useState(initialQuery ?? "");
   const [statusFilter, setStatusFilter] = useState("all");
   const [yatraFilter, setYatraFilterState] = useState("all");
   const setYatraFilter = (v: string) => {
@@ -151,6 +155,8 @@ function AdminBookings() {
 
   // Restore after mount (not in the initial state) so server and client renders match.
   useEffect(() => {
+    // Arriving from a link to one booking: search all yatras, keeping the remembered choice untouched.
+    if (initialQuery) return;
     try {
       const saved = localStorage.getItem(YATRA_FILTER_KEY);
       if (saved) setYatraFilterState(saved);
@@ -192,8 +198,10 @@ function AdminBookings() {
       registrations.filter((r) => {
         const text = `${r.passengerName} ${r.transactionId ?? ""} ${r.yatraTitle}`.toLowerCase();
         const statusRule = STATUS_FILTERS.find((f) => f.value === statusFilter);
+        // A registration ID such as "RGS233" matches exactly that booking.
+        const rgsId = /^rgs-?(\d+)$/i.exec(q.trim())?.[1];
         return (
-          text.includes(q.toLowerCase()) &&
+          (rgsId ? r.id === Number(rgsId) : text.includes(q.toLowerCase())) &&
           (!statusRule || statusRule.match(r)) &&
           (yatraFilter === "all" || String(r.yatraId) === yatraFilter)
         );
@@ -231,6 +239,11 @@ function AdminBookings() {
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <ManualBookingDialog onCreated={load} />
+          <Button asChild variant="outline" size="sm" className="font-semibold">
+            <Link to="/admin224151/logs">
+              <History className="size-4" /> View Logs
+            </Link>
+          </Button>
           <ExportButtons
             defaultName="Yatra_Bookings"
             onCsv={(name) => (exportCsv(rows.map(toExportRow), name) ? toast.success("CSV downloaded") : toast.error("No records"))}
@@ -298,7 +311,17 @@ function AdminBookings() {
                   <p className="truncate text-sm font-extrabold">
                     {r.passengerName} · {new Date().getFullYear() - r.passengerYob}, {r.passengerGender}
                   </p>
-                  <p className="text-xs font-semibold text-muted-foreground">RGS{r.id}</p>
+                  <p className="text-xs font-semibold text-muted-foreground">
+                    <Link
+                      to="/admin224151/users"
+                      search={{ q: `PSG${r.passengerId}` }}
+                      title="View passenger details"
+                      className="cursor-pointer hover:underline"
+                    >
+                      PSG{r.passengerId}
+                    </Link>
+                    {" | "}RGS{r.id}
+                  </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <EditRegistrationDialog registration={r} onUpdated={load} />

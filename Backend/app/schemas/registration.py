@@ -155,3 +155,15 @@ class BookingResponse(BaseModel):
     yatra_title: str
     yatra_start_date: datetime
     yatra_whatsapp_link: str | None
+
+
+class RegistrationLogResponse(BaseModel):
+    id: int
+    registration_id: int
+    passenger_id: int
+    passenger_name: str | None
+    previous_status: str | None
+    previous_method: str | None
+    new_status: str
+    new_method: str | None
+    changed_at: datetime
