@@ -7,6 +7,7 @@ import { useAdminAuth } from "@/features/admin/lib/admin-auth";
 import { AdminShell } from "@/features/admin/components/AdminShell";
 import { Button } from "@/components/ui/button";
 import { optionByValue, optionValueFor } from "@/features/admin/lib/payment-options";
+import { PassengerDetailsDialog, RegistrationDetailsDialog } from "@/features/admin/components/DetailDialogs";
 import { BASE_URL } from "@/lib/api";
 
 export const Route = createFileRoute("/admin224151/logs")({
@@ -57,6 +58,8 @@ function Message({ children }: { children: ReactNode }) {
 function AdminLogs() {
   const [logs, setLogs] = useState<Log[]>([]);
   const [loading, setLoading] = useState(true);
+  const [viewingPassenger, setViewingPassenger] = useState<number | null>(null);
+  const [viewingRegistration, setViewingRegistration] = useState<number | null>(null);
 
   const { hydrated, admin } = useAdminAuth();
   const ready = hydrated && Boolean(admin);
@@ -108,24 +111,14 @@ function AdminLogs() {
                 <tr key={l.id}>
                   <td className="px-4 py-3 font-semibold">{l.passenger_name ?? "—"}</td>
                   <td className="whitespace-nowrap px-4 py-3">
-                    <Link
-                      to="/admin224151/users"
-                      search={{ q: `PSG${l.passenger_id}` }}
-                      title="View passenger details"
-                      className={idLink}
-                    >
+                    <button type="button" title="View passenger details" className={idLink} onClick={() => setViewingPassenger(l.passenger_id)}>
                       PSG{l.passenger_id}
-                    </Link>
+                    </button>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3">
-                    <Link
-                      to="/admin224151/bookings"
-                      search={{ q: `RGS${l.registration_id}` }}
-                      title="View booking"
-                      className={idLink}
-                    >
+                    <button type="button" title="View booking" className={idLink} onClick={() => setViewingRegistration(l.registration_id)}>
                       RGS{l.registration_id}
-                    </Link>
+                    </button>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                     {statusLabel(l.previous_status, l.previous_method)}
@@ -140,6 +133,8 @@ function AdminLogs() {
           </table>
         </div>
       )}
+      <PassengerDetailsDialog passengerId={viewingPassenger} onClose={() => setViewingPassenger(null)} />
+      <RegistrationDetailsDialog registrationId={viewingRegistration} onClose={() => setViewingRegistration(null)} />
     </AdminShell>
   );
 }

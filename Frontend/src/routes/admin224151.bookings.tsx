@@ -19,14 +19,12 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { ManualBookingDialog } from "@/features/admin/components/ManualBookingDialog";
+import { PassengerDetailsDialog } from "@/features/admin/components/DetailDialogs";
 import { EditRegistrationDialog } from "@/features/admin/components/EditRegistrationDialog";
 import { exportCsv, exportExcel } from "@/features/admin/lib/export-records";
 import { BASE_URL } from "@/lib/api";
 
 export const Route = createFileRoute("/admin224151/bookings")({
-  // ?q=RGS233 pre-fills the search box (used by the registration ID link on Payment Logs)
-  validateSearch: (search: Record<string, unknown>): { q?: string } =>
-    typeof search["q"] === "string" ? { q: search["q"] } : {},
   head: () => ({
     meta: [
       { title: "Bookings & Payments — Krishna Conscious Yatra Admin" },
@@ -144,8 +142,8 @@ function AdminBookings() {
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [allYatras, setAllYatras] = useState<YatraOption[]>([]);
   const [loading, setLoading] = useState(true);
-  const { q: initialQuery } = Route.useSearch();
-  const [q, setQ] = useState(initialQuery ?? "");
+  const [q, setQ] = useState("");
+  const [viewingPassenger, setViewingPassenger] = useState<number | null>(null);
   const [statusFilter, setStatusFilter] = useState("all");
   const [yatraFilter, setYatraFilterState] = useState("all");
   const setYatraFilter = (v: string) => {
@@ -155,8 +153,6 @@ function AdminBookings() {
 
   // Restore after mount (not in the initial state) so server and client renders match.
   useEffect(() => {
-    // Arriving from a link to one booking: search all yatras, keeping the remembered choice untouched.
-    if (initialQuery) return;
     try {
       const saved = localStorage.getItem(YATRA_FILTER_KEY);
       if (saved) setYatraFilterState(saved);
@@ -311,19 +307,12 @@ function AdminBookings() {
                   <p className="truncate text-sm font-extrabold">
                     {r.passengerName} · {new Date().getFullYear() - r.passengerYob}, {r.passengerGender}
                   </p>
-                  <p className="text-xs font-semibold text-muted-foreground">
-                    <Link
-                      to="/admin224151/users"
-                      search={{ q: `PSG${r.passengerId}` }}
-                      title="View passenger details"
-                      className="cursor-pointer hover:underline"
-                    >
-                      PSG{r.passengerId}
-                    </Link>
-                    {" | "}RGS{r.id}
-                  </p>
+                  <p className="text-xs font-semibold text-muted-foreground">RGS{r.id}</p>
                 </div>
                 <div className="flex items-center gap-2">
+                  <Button size="sm" className="font-semibold" onClick={() => setViewingPassenger(r.passengerId)}>
+                    View Personal Details
+                  </Button>
                   <EditRegistrationDialog registration={r} onUpdated={load} />
                   <Button
                     size="icon"
@@ -350,6 +339,8 @@ function AdminBookings() {
           ))
         )}
       </section>
+
+      <PassengerDetailsDialog passengerId={viewingPassenger} onClose={() => setViewingPassenger(null)} />
 
       <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && !isDeleting && setDeleting(null)}>
         <AlertDialogContent>

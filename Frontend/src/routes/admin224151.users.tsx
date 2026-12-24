@@ -57,9 +57,6 @@ export interface PassengerRecord {
 }
 
 export const Route = createFileRoute("/admin224151/users")({
-  // ?q=PSG53 pre-fills the search box (used by the passenger ID link on Bookings)
-  validateSearch: (search: Record<string, unknown>): { q?: string } =>
-    typeof search["q"] === "string" ? { q: search["q"] } : {},
   head: () => ({
     meta: [
       { title: "Passengers — Krishna Conscious Yatra Admin" },
@@ -103,8 +100,7 @@ async function patchSiteSettings(patch: { otp_enabled?: boolean; accept_payments
 
 function AdminUsers() {
   const queryClient = useQueryClient();
-  const { q: initialQuery } = Route.useSearch();
-  const [q, setQ] = useState(initialQuery ?? "");
+  const [q, setQ] = useState("");
   const [otpEnabled, setOtpEnabled] = useState(true);
   const [acceptPayments, setAcceptPayments] = useState(true);
   const [savingToggle, setSavingToggle] = useState(false);
