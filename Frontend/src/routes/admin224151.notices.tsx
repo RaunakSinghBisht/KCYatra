@@ -439,9 +439,9 @@ function AdminNotices() {
               }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="truncate text-sm font-extrabold text-foreground">{n.title}</p>
+                <div className="min-w-0 flex-1 max-sm:basis-full">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="min-w-0 break-words text-sm font-extrabold text-foreground sm:truncate">{n.title}</p>
                     <Badge variant={n.is_published ? "secondary" : "outline"} className="text-[10px]">
                       {n.tag}
                     </Badge>
@@ -453,7 +453,7 @@ function AdminNotices() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 sm:gap-3">
+                <div className="flex items-center gap-2 max-sm:w-full max-sm:justify-end sm:gap-3">
                   {/* Live switch */}
                   <div className="flex items-center gap-2 rounded-lg bg-muted/40 px-2.5 py-1">
                     <span
@@ -512,7 +512,7 @@ function AdminNotices() {
 
       {/* ── Edit Notice Dialog ───────────────────────────────────────────── */}
       <Dialog open={!!editingNotice} onOpenChange={(open) => !open && setEditingNotice(null)}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-2xl sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Edit Notice NT{editingNotice?.id}</DialogTitle>
             <DialogDescription>

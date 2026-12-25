@@ -304,13 +304,13 @@ function AdminBookings() {
             <article key={r.id} className="rounded-2xl border border-border bg-card p-4 shadow-soft">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-extrabold">
+                  <p className="break-words text-sm font-extrabold sm:truncate">
                     {r.passengerName} · {new Date().getFullYear() - r.passengerYob}, {r.passengerGender}
                   </p>
                   <p className="text-xs font-semibold text-muted-foreground">RGS{r.id}</p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Button size="sm" className="font-semibold" onClick={() => setViewingPassenger(r.passengerId)}>
+                <div className="flex w-full items-center gap-2 sm:w-auto">
+                  <Button size="sm" className="flex-1 font-semibold sm:flex-none" onClick={() => setViewingPassenger(r.passengerId)}>
                     View Personal Details
                   </Button>
                   <EditRegistrationDialog registration={r} onUpdated={load} />
@@ -325,7 +325,7 @@ function AdminBookings() {
                   </Button>
                 </div>
               </div>
-              <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+              <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm sm:grid-cols-3">
                 <Cell label="Yatra" value={r.yatraTitle} />
                 <Cell label="Hotel Package" value={r.hotelPackage ?? "—"} />
                 <Cell label="Travel Package" value={r.travelPackage ?? "—"} />
@@ -377,7 +377,7 @@ function Cell({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="truncate text-sm font-semibold">{value}</dd>
+      <dd className="break-words text-sm font-semibold sm:truncate">{value}</dd>
     </div>
   );
 }

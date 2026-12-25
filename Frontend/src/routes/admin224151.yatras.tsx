@@ -313,7 +313,7 @@ function AdminYatras() {
                 <Plus className="size-4" /> New Yatra
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-2xl">
+            <DialogContent className="max-h-[88dvh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-2xl sm:max-w-2xl">
               <DialogHeader>
                 <DialogTitle>{editId ? "Edit yatra" : "Create new yatra"}</DialogTitle>
               </DialogHeader>
@@ -510,7 +510,7 @@ function AdminYatras() {
 
       {/* Yatra cards */}
       {!isLoading && !isError && (
-        <section className="grid gap-4 lg:grid-cols-2">
+        <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {yatras.length === 0 && (
             <p className="text-muted-foreground col-span-2 text-center py-8">
               No yatras yet. Click <strong>New Yatra</strong> to create one.
@@ -544,11 +544,11 @@ function YatraCard({
   deleteLoading: boolean;
 }) {
   return (
-    <article className="rounded-2xl border border-border bg-card p-4 shadow-soft">
+    <article className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-soft">
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="truncate text-base font-extrabold">{y.title}</h2>
+          <h2 className="break-words text-base font-extrabold sm:truncate">{y.title}</h2>
           <p className="text-xs text-muted-foreground">Yatra ID: YTR{y.id}</p>
         </div>
         <Badge variant={statusBadge[y.status] ?? "secondary"}>

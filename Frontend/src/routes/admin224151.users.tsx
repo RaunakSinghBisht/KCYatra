@@ -470,7 +470,7 @@ function AdminUsers() {
                 </div>
 
                 {/* Primary table fields displayed in card grid */}
-                <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+                <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm sm:grid-cols-3">
                   <Cell
                     label="Login Phone No"
                     value={p.login_phone ? `+91 ${p.login_phone}` : "—"}
@@ -513,7 +513,7 @@ function AdminUsers() {
 
       {/* Edit Passenger Dialog */}
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-2xl">
           <DialogHeader>
             <DialogTitle>Edit Passenger</DialogTitle>
             <DialogDescription>
@@ -701,7 +701,7 @@ function Cell({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="truncate text-sm font-semibold">{value}</dd>
+      <dd className="break-words text-sm font-semibold sm:truncate">{value}</dd>
     </div>
   );
 }

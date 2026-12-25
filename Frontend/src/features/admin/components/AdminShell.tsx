@@ -159,7 +159,7 @@ function AdminShellInner({
 
         <main className="min-w-0 flex-1">
           {back}
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <Sheet open={open} onOpenChange={setOpen}>
@@ -192,7 +192,12 @@ function AdminShellInner({
                 <p className="mt-1 text-sm text-muted-foreground">{description}</p>
               ) : null}
             </div>
-            {actions ? <div className="flex shrink-0 flex-wrap justify-end gap-2">{actions}</div> : null}
+            {actions ? (
+              // Phones: full-width two-column grid; an odd last button spans the row.
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap xl:shrink-0 xl:justify-end max-sm:[&>div]:contents max-sm:[&>:last-child:nth-child(odd)]:col-span-2 max-sm:[&>div>:last-child:nth-child(odd)]:col-span-2">
+                {actions}
+              </div>
+            ) : null}
           </div>
 
           <div className="mt-5 space-y-5 pb-10">{children}</div>
@@ -254,7 +259,7 @@ export function ExportButtons({
       </Button>
 
       <Dialog open={kind !== null} onOpenChange={(v) => { if (!v) setKind(null); }}>
-        <DialogContent className="gap-0 overflow-hidden rounded-3xl p-0 sm:max-w-md">
+        <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] gap-0 overflow-y-auto rounded-3xl p-0 sm:max-w-md">
           <DialogHeader className="flex-row items-center gap-4 space-y-0 bg-accent/50 px-6 py-5 text-left">
             <span className="grid size-14 shrink-0 place-items-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow">
               <FileDown className="size-7" />

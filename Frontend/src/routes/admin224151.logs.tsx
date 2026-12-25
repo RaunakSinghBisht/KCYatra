@@ -97,36 +97,36 @@ function AdminLogs() {
       ) : logs.length === 0 ? (
         <Message>No status changes recorded yet.</Message>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-soft">
-          <table className="w-full min-w-[46rem] text-left text-sm">
-            <thead className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
+        <div className="rounded-2xl border border-border bg-card shadow-soft md:overflow-x-auto">
+          <table className="w-full text-left text-sm max-md:block md:min-w-[46rem]">
+            <thead className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground max-md:hidden">
               <tr>
                 {["Passenger Name", "PSG ID", "RGS ID", "Previous Status", "Current Status", "Date & Time"].map((h) => (
                   <th key={h} className="px-4 py-3 font-semibold">{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-border max-md:block">
               {logs.map((l) => (
-                <tr key={l.id}>
-                  <td className="px-4 py-3 font-semibold">{l.passenger_name ?? "—"}</td>
-                  <td className="whitespace-nowrap px-4 py-3">
+                <tr key={l.id} className="max-md:grid max-md:grid-cols-2 max-md:gap-x-3 max-md:gap-y-2 max-md:p-4">
+                  <td className="px-4 py-3 font-semibold max-md:col-span-2 max-md:p-0">{l.passenger_name ?? "—"}</td>
+                  <td data-label="PSG ID" className="whitespace-nowrap px-4 py-3 max-md:p-0 max-md:before:block max-md:before:text-xs max-md:before:font-normal max-md:before:text-muted-foreground max-md:before:content-[attr(data-label)]">
                     <button type="button" title="View passenger details" className={idLink} onClick={() => setViewingPassenger(l.passenger_id)}>
                       PSG{l.passenger_id}
                     </button>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3">
+                  <td data-label="RGS ID" className="whitespace-nowrap px-4 py-3 max-md:p-0 max-md:before:block max-md:before:text-xs max-md:before:font-normal max-md:before:text-muted-foreground max-md:before:content-[attr(data-label)]">
                     <button type="button" title="View booking" className={idLink} onClick={() => setViewingRegistration(l.registration_id)}>
                       RGS{l.registration_id}
                     </button>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
+                  <td data-label="Previous Status" className="whitespace-nowrap px-4 py-3 max-md:p-0 max-md:before:block max-md:before:text-xs max-md:before:font-normal max-md:before:text-muted-foreground max-md:before:content-[attr(data-label)] text-muted-foreground">
                     {statusLabel(l.previous_status, l.previous_method)}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 font-semibold">
+                  <td data-label="Current Status" className="whitespace-nowrap px-4 py-3 max-md:p-0 max-md:before:block max-md:before:text-xs max-md:before:font-normal max-md:before:text-muted-foreground max-md:before:content-[attr(data-label)] font-semibold">
                     {statusLabel(l.new_status, l.new_method)}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{formatDateTime(l.changed_at)}</td>
+                  <td data-label="Date & Time" className="whitespace-nowrap px-4 py-3 max-md:p-0 max-md:before:block max-md:before:text-xs max-md:before:font-normal max-md:before:text-muted-foreground max-md:before:content-[attr(data-label)] max-md:col-span-2 text-muted-foreground">{formatDateTime(l.changed_at)}</td>
                 </tr>
               ))}
             </tbody>

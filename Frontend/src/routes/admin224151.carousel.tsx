@@ -129,7 +129,7 @@ function AdminCarousel() {
       actions={
         <>
           <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => onFiles(e.target.files)} />
-          <Button size="sm" disabled={busy} onClick={() => fileRef.current?.click()}>
+          <Button size="sm" className="max-sm:col-span-2" disabled={busy} onClick={() => fileRef.current?.click()}>
             <ImagePlus className="size-4" /> {busy ? "Uploading…" : "Upload images"}
           </Button>
         </>
